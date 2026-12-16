@@ -8,6 +8,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use LazyAnts\AgentReady\Console\CheckCommand;
 use LazyAnts\AgentReady\Console\RobotsCommand;
 use LazyAnts\AgentReady\Http\LlmsTxtController;
 use LazyAnts\AgentReady\Http\RobotsTxtController;
@@ -43,7 +44,7 @@ final class AgentReadyServiceProvider extends ServiceProvider
         Blade::component('agent-ready::product-jsonld', ProductJsonLd::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RobotsCommand::class]);
+            $this->commands([RobotsCommand::class, CheckCommand::class]);
             $this->publishes([
                 __DIR__.'/../config/agent-ready.php' => config_path('agent-ready.php'),
             ], 'agent-ready-config');

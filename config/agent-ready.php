@@ -60,4 +60,17 @@ return [
         'disallow_paths' => ['/cart', '/checkout', '/account'],
         'sitemap' => null,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | agent-ready:check
+    |--------------------------------------------------------------------------
+    | Eloquent model classes to scan. Each must implement
+    | LazyAnts\AgentReady\Contracts\ProvidesProductSchema. Rows are read in
+    | chunks of `chunk_size`, so large catalogs do not exhaust memory.
+    */
+    'check' => [
+        'models' => [],
+        'chunk_size' => 500,
+    ],
 ];
