@@ -39,6 +39,20 @@ jobs:
         run: composer update --no-interaction --no-progress
       - run: vendor/bin/phpunit
 
+  lowest:
+    name: Lowest supported dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - name: Install the lowest allowed versions
+        run: composer update --prefer-lowest --prefer-stable --no-interaction --no-progress
+      - run: vendor/bin/phpunit
+
   quality:
     name: Static analysis and style
     runs-on: ubuntu-latest
