@@ -33,12 +33,12 @@ final readonly class RobotsPolicy
         public ?string $sitemapUrl = null,
     ) {
         foreach ([...$retrievalAgents, ...$trainingAgents] as $agent) {
-            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $agent) !== 1) {
+            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/D', $agent) !== 1) {
                 throw new InvalidArgumentException(sprintf('"%s" is not a valid robots.txt user-agent token.', $agent));
             }
         }
         foreach ($disallowPaths as $path) {
-            if (preg_match('#^/[^\s]*$#', $path) !== 1) {
+            if (preg_match('#^/[^\s]*$#D', $path) !== 1) {
                 throw new InvalidArgumentException(sprintf('Disallowed path "%s" must start with "/" and contain no whitespace.', $path));
             }
         }

@@ -173,6 +173,8 @@ final class RobotsPolicyTest extends TestCase
         yield 'empty agent' => [['retrieval_agents' => ['']]];
         yield 'path without slash' => [['disallow_paths' => ['cart']]];
         yield 'path with newline' => [['disallow_paths' => ["/a\nAllow: /"]]];
+        yield 'path with trailing newline' => [['disallow_paths' => ["/cart\n"]]];
+        yield 'agent with trailing newline' => [['training_agents' => ["GPTBot\n"]]];
         yield 'path with space' => [['disallow_paths' => ['/a b']]];
         yield 'relative sitemap' => [['sitemap' => '/sitemap.xml']];
         yield 'sitemap javascript' => [['sitemap' => 'javascript:alert(1)']];
