@@ -279,6 +279,7 @@ What has been verified, and what has not:
 
 - The test suite (200+ tests, in-memory SQLite) and static analysis were run locally on **PHP 8.5** with Laravel 13, and the tests also on Laravel 12.
 - PHP 8.2–8.4 and the other combinations in the CI matrix are covered by CI only; they were not run locally.
+- A separate CI job installs the lowest dependency versions allowed by `composer.json` (`--prefer-lowest`) on PHP 8.2 and runs the test suite, so the declared lower bounds are exercised, not only the newest releases.
 - The formats follow the public documentation for llms.txt, schema.org and Google product structured data. The package has not been tested against live crawlers, agents or search engines, and a valid document does not guarantee a rich result or any agent behaviour.
 - To check what a deployed store actually serves, the Go CLI [agent-ready-store](https://github.com/lazy-ants/agent-ready-store) can be pointed at it.
 

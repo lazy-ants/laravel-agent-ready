@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- CI runs the test suite against the lowest supported dependency versions.
+
 ## 0.1.0
 
 First release.
