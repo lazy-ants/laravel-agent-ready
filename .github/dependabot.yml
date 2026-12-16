@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # The supported Laravel range is declared in composer.json; widening it is a deliberate change.
+      - dependency-name: "illuminate/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "laravel/framework"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "orchestra/testbench"
+        update-types: ["version-update:semver-major"]
+      # PHPUnit majors raise the minimum PHP version above the 8.2 this package supports.
+      - dependency-name: "phpunit/phpunit"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
