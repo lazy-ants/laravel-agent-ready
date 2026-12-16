@@ -35,4 +35,29 @@ return [
         ],
         'providers' => [],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | robots.txt for AI crawlers
+    |--------------------------------------------------------------------------
+    | Retrieval agents fetch a page to answer a user's request and are allowed.
+    | Training agents collect data for model training and are blocked unless
+    | `allow_training` is true. The default lists are examples from public vendor
+    | documentation, not a complete or permanent list: review them yourself.
+    | Robots rules are advisory and do not stop crawlers that ignore them.
+    |
+    | `file` is the existing robots.txt that the policy is merged into. Agents
+    | that file already mentions keep its rules. `route` serves the merged result
+    | at /robots.txt; leave it off if your web server serves public/robots.txt
+    | directly and use `php artisan agent-ready:robots --write` instead.
+    */
+    'robots' => [
+        'route' => false,
+        'file' => null, // defaults to public_path('robots.txt')
+        'retrieval_agents' => ['ChatGPT-User', 'OAI-SearchBot', 'PerplexityBot'],
+        'training_agents' => ['GPTBot', 'Google-Extended', 'CCBot', 'Applebot-Extended', 'Bytespider'],
+        'allow_training' => false,
+        'disallow_paths' => ['/cart', '/checkout', '/account'],
+        'sitemap' => null,
+    ],
 ];
