@@ -1,0 +1,74 @@
+{
+    "name": "lazy-ants/laravel-agent-ready",
+    "description": "Laravel package that makes a store readable for AI shopping agents: llms.txt, a crawler policy for robots.txt and safe schema.org product JSON-LD",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "ecommerce",
+        "schema-org",
+        "json-ld",
+        "llms-txt",
+        "robots-txt",
+        "seo",
+        "ai-agents"
+    ],
+    "homepage": "https://github.com/lazy-ants/laravel-agent-ready",
+    "authors": [
+        {
+            "name": "Lazy Ants"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/lazy-ants/laravel-agent-ready/issues",
+        "source": "https://github.com/lazy-ants/laravel-agent-ready"
+    },
+    "require": {
+        "php": ">=8.2",
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/database": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/routing": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "illuminate/view": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LazyAnts\\AgentReady\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LazyAnts\\AgentReady\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "LazyAnts\\AgentReady\\AgentReadyServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --no-progress --memory-limit=512M",
+        "pint": "pint --test",
+        "pint:fix": "pint",
+        "check": [
+            "@pint",
+            "@phpstan",
+            "@test"
+        ]
+    },
+    "minimum-stability": "stable"
+}
