@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LazyAnts\AgentReady;
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use LazyAnts\AgentReady\Console\RobotsCommand;
@@ -12,6 +13,7 @@ use LazyAnts\AgentReady\Http\LlmsTxtController;
 use LazyAnts\AgentReady\Http\RobotsTxtController;
 use LazyAnts\AgentReady\Robots\RobotsFile;
 use LazyAnts\AgentReady\Robots\RobotsPolicy;
+use LazyAnts\AgentReady\View\Components\ProductJsonLd;
 
 final class AgentReadyServiceProvider extends ServiceProvider
 {
@@ -36,6 +38,9 @@ final class AgentReadyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerRoutes();
+
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'agent-ready');
+        Blade::component('agent-ready::product-jsonld', ProductJsonLd::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([RobotsCommand::class]);
