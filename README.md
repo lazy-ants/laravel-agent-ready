@@ -13,8 +13,11 @@ It targets Laravel 12 and 13 on PHP 8.2 or newer.
 
 ## Install
 
+The package is not on Packagist yet, so add the repository first:
+
 ```bash
-composer require lazy-ants/laravel-agent-ready
+composer config repositories.laravel-agent-ready vcs https://github.com/lazy-ants/laravel-agent-ready
+composer require lazy-ants/laravel-agent-ready:^0.1
 php artisan vendor:publish --tag=agent-ready-config
 ```
 
@@ -247,6 +250,8 @@ php artisan agent-ready:check
 php artisan agent-ready:check --format=json --limit=200
 php artisan agent-ready:check --fail-on-invalid     # exit status 1 if anything is invalid, for CI
 ```
+
+A product whose `productSchema()` throws anything else, for example a `TypeError` because the price is `null`, is reported as invalid too and does not stop the check.
 
 Rows are read with `chunkById`, so memory use does not grow with the table. `--limit` (default 50) caps the list of problems only; the counts always cover every row. The JSON report has `checked`, `valid`, `invalid`, `truncated`, `models` and `problems`.
 

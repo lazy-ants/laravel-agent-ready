@@ -29,7 +29,7 @@ final class CheckCommandTest extends TestCase
         Schema::create('products', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
-            $table->string('price');
+            $table->string('price')->nullable();
             $table->string('gtin')->nullable();
         });
     }
@@ -252,5 +252,20 @@ final class CheckCommandTest extends TestCase
         $report = $this->runJson();
 
         self::assertStringContainsString('check digit', $this->firstProblem($report));
+    }
+
+    #[Test]
+    public function a_product_that_cannot_build_its_schema_does_not_stop_the_check(): void
+    {
+        DB::table('products')->insert(['name' => 'No price yet', 'price' => null]);
+        $this->insertProducts(1, 1);
+
+        $report = $this->runJson();
+
+        self::assertSame(3, $report['checked']);
+        self::assertSame(2, $report['invalid']);
+        self::assertStringContainsString('TypeError', $this->firstProblem($report));
+        self::assertStringContainsString('$price', $this->firstProblem($report));
+        $this->command('agent-ready:check --fail-on-invalid')->assertExitCode(1);
     }
 }

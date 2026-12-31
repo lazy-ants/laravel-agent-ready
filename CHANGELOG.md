@@ -3,6 +3,8 @@
 ## 0.1.1
 
 - Fixed: the groups added to robots.txt let AI agents into paths that the file closes for everybody. A crawler ignores `User-agent: *` once a group names it, and the new groups did not repeat those rules. **If you ran `agent-ready:robots --write` with 0.1.0, delete the generated groups from robots.txt and run the command again**, because groups that are already in the file are kept as they are.
+- Fixed: `agent-ready:check` stopped at the first product whose `productSchema()` failed with anything but `InvalidProductSchema`, such as a `null` price. It now reports that product and goes on.
+- The README explains how to install the package while it is not on Packagist.
 - CI runs the test suite against the lowest supported dependency versions.
 
 ## 0.1.0

@@ -11,6 +11,7 @@ use JsonException;
 use LazyAnts\AgentReady\Contracts\ProvidesProductSchema;
 use LazyAnts\AgentReady\Exceptions\InvalidConfiguration;
 use LazyAnts\AgentReady\Exceptions\InvalidProductSchema;
+use Throwable;
 
 final class CheckCommand extends Command
 {
@@ -56,11 +57,12 @@ final class CheckCommand extends Command
                     $modelChecked++;
                     try {
                         $row->productSchema()->toJson();
-                    } catch (InvalidProductSchema $e) {
+                    } catch (Throwable $e) {
+                        // A missing name or price is usually a TypeError in the model's own code; the other rows still count.
                         $invalid++;
                         $modelInvalid++;
                         if (count($problems) < $limit) {
-                            $problems[] = ['model' => $class, 'id' => is_scalar($row->getKey()) ? (string) $row->getKey() : '', 'problem' => $e->getMessage()];
+                            $problems[] = ['model' => $class, 'id' => is_scalar($row->getKey()) ? (string) $row->getKey() : '', 'problem' => $e instanceof InvalidProductSchema ? $e->getMessage() : sprintf('%s: %s', $e::class, $e->getMessage())];
                         }
                     }
                 }
