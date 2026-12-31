@@ -68,7 +68,7 @@ final class RobotsPolicyTest extends TestCase
         $text = (new RobotsPolicy(['ChatGPT-User'], []))->merge($existing);
 
         self::assertStringStartsWith($existing."\n", $text);
-        self::assertStringEndsWith("User-agent: ChatGPT-User\nAllow: /\n", $text);
+        self::assertStringEndsWith("User-agent: ChatGPT-User\nAllow: /\nDisallow: /admin\n", $text);
     }
 
     #[Test]
@@ -191,5 +191,65 @@ final class RobotsPolicyTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
 
         RobotsPolicy::fromConfig($config);
+    }
+
+    /**
+     * A crawler obeys the group that names it and ignores "User-agent: *" (RFC 9309, section 2.2.1).
+     */
+    #[Test]
+    public function an_allowed_agent_keeps_the_rules_the_site_has_for_everybody(): void
+    {
+        $existing = "User-agent: *\nDisallow: /admin # staff\nAllow: /admin/help\nCrawl-delay: 5\n\nDisallow: /cart\nDisallow:\n";
+
+        $text = (new RobotsPolicy(['A-Bot'], ['B-Bot'], false, ['/cart']))->merge($existing);
+
+        self::assertStringEndsWith(
+            "User-agent: A-Bot\nAllow: /\nDisallow: /cart\nDisallow: /admin\nAllow: /admin/help\n\nUser-agent: B-Bot\nDisallow: /\n",
+            $text,
+        );
+    }
+
+    #[Test]
+    public function rules_of_other_agents_are_not_copied(): void
+    {
+        $existing = "User-agent: OtherBot\nDisallow: /other\n\nuser-agent: *\nuser-agent: ThirdBot\ndisallow: /shared\n\nUser-agent: LastBot\nDisallow: /last\n";
+
+        $text = (new RobotsPolicy(['A-Bot'], []))->merge($existing);
+
+        self::assertStringEndsWith("User-agent: A-Bot\nAllow: /\nDisallow: /shared\n", $text);
+    }
+
+    #[Test]
+    public function every_group_for_everybody_counts(): void
+    {
+        $existing = "User-agent: *\nDisallow: /a\n\nUser-agent: X\nDisallow: /x\n\nUser-agent: *\nDisallow: /b\n";
+
+        $text = (new RobotsPolicy(['A-Bot'], []))->merge($existing);
+
+        self::assertStringEndsWith("User-agent: A-Bot\nAllow: /\nDisallow: /a\nDisallow: /b\n", $text);
+    }
+
+    #[Test]
+    public function a_block_of_the_whole_site_does_not_cancel_the_policy(): void
+    {
+        $text = (new RobotsPolicy(['A-Bot'], []))->merge("User-agent: *\nDisallow: /\nAllow: /shop\nDisallow: /shop/private\n");
+
+        self::assertStringEndsWith("User-agent: A-Bot\nAllow: /\nAllow: /shop\nDisallow: /shop/private\n", $text);
+    }
+
+    #[Test]
+    public function a_configured_path_wins_over_an_allow_rule_for_everybody(): void
+    {
+        $text = (new RobotsPolicy(['A-Bot'], [], false, ['/cart']))->merge("User-agent: *\nAllow: /cart\n");
+
+        self::assertStringEndsWith("User-agent: A-Bot\nAllow: /\nDisallow: /cart\n", $text);
+    }
+
+    #[Test]
+    public function a_byte_order_mark_does_not_hide_the_first_group(): void
+    {
+        $text = (new RobotsPolicy(['A-Bot'], []))->merge("\u{FEFF}User-agent: *\nDisallow: /admin\n");
+
+        self::assertStringEndsWith("User-agent: A-Bot\nAllow: /\nDisallow: /admin\n", $text);
     }
 }
