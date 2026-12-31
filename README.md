@@ -100,16 +100,19 @@ User-agent: ChatGPT-User
 Allow: /
 Disallow: /cart
 Disallow: /checkout
+Disallow: /admin
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /cart
 Disallow: /checkout
+Disallow: /admin
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /cart
 Disallow: /checkout
+Disallow: /admin
 
 User-agent: GPTBot
 Disallow: /
@@ -130,6 +133,8 @@ Sitemap: https://shop.example/sitemap.xml
 ```
 
 Merging rules: your existing lines are kept as they are; an agent that the file already mentions keeps your rules and is not added again; the `Sitemap:` line is added once. Running the merge twice gives the same file.
+
+A crawler that finds a group with its own name ignores `User-agent: *`. That is why every allowed agent also gets a copy of the `Allow` and `Disallow` rules you have for everybody (`/admin` above). Only a block of the whole site (`Disallow: /`) is not copied, because these are the agents you want to let in; remove them from `retrieval_agents` if you do not. The copy is made when the group is added, so after changing the rules under `User-agent: *` in a file written with `--write`, delete the generated groups and run the command again.
 
 If your web server serves `public/robots.txt` directly, use the command. Otherwise remove that file and set `robots.route` to `true` to serve the merged result from Laravel.
 

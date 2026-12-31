@@ -73,13 +73,14 @@ final readonly class RobotsPolicy
     {
         $existing = str_replace("\r\n", "\n", $existing);
         $declared = self::declaredAgents($existing);
+        $shared = $this->sharedRules($existing);
 
         $groups = [];
         foreach ($this->retrievalAgents as $agent) {
-            $groups[] = $this->group($agent, true, $declared);
+            $groups[] = $this->group($agent, true, $declared, $shared);
         }
         foreach ($this->trainingAgents as $agent) {
-            $groups[] = $this->group($agent, $this->allowTraining, $declared);
+            $groups[] = $this->group($agent, $this->allowTraining, $declared, $shared);
         }
         $groups = array_values(array_filter($groups));
 
@@ -98,8 +99,9 @@ final readonly class RobotsPolicy
 
     /**
      * @param  array<string, true>  $declared
+     * @param  list<string>  $shared
      */
-    private function group(string $agent, bool $allow, array $declared): ?string
+    private function group(string $agent, bool $allow, array $declared, array $shared): ?string
     {
         if (isset($declared[strtolower($agent)])) {
             return null;
@@ -117,7 +119,57 @@ final readonly class RobotsPolicy
             $lines[] = 'Disallow: '.$path;
         }
 
-        return implode("\n", $lines);
+        return implode("\n", array_unique([...$lines, ...$shared]));
+    }
+
+    /**
+     * The rules that $robots has for every agent. A crawler that finds a group with its own name ignores
+     * "User-agent: *" (RFC 9309, section 2.2.1), so a new group has to repeat these rules or it would open
+     * the paths they close.
+     *
+     * A block of the whole site is left out: the agents that get these rules are the ones the policy allows.
+     *
+     * @return list<string>
+     */
+    private function sharedRules(string $robots): array
+    {
+        $rules = [];
+        $forEverybody = false;
+        $namingAgents = false;
+        foreach (self::lines($robots) as $line) {
+            if (preg_match('/^\s*(user-agent|allow|disallow)\s*:\s*(\S+)?/i', $line, $m) !== 1) {
+                continue;
+            }
+            $value = $m[2] ?? '';
+
+            if (strtolower($m[1]) === 'user-agent') {
+                // Consecutive user-agent lines share one group.
+                $forEverybody = ($namingAgents && $forEverybody) || $value === '*';
+                $namingAgents = true;
+
+                continue;
+            }
+
+            $namingAgents = false;
+            $allows = strtolower($m[1]) === 'allow';
+            if (! $forEverybody || $value === '' || $value === '/' || $value === '/*'
+                || ($allows && in_array($value, $this->disallowPaths, true))) {
+                continue;
+            }
+            $rules[] = ($allows ? 'Allow: ' : 'Disallow: ').$value;
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @return list<string> The lines without comments and without a leading byte order mark.
+     */
+    private static function lines(string $robots): array
+    {
+        $lines = explode("\n", (string) preg_replace('/^\xEF\xBB\xBF/', '', $robots));
+
+        return array_map(static fn (string $line): string => explode('#', $line, 2)[0], $lines);
     }
 
     /**
@@ -126,7 +178,7 @@ final readonly class RobotsPolicy
     private static function declaredAgents(string $robots): array
     {
         $agents = [];
-        foreach (explode("\n", $robots) as $line) {
+        foreach (self::lines($robots) as $line) {
             if (preg_match('/^\s*user-agent\s*:\s*(\S+)/i', $line, $m) === 1) {
                 $agents[strtolower($m[1])] = true;
             }
